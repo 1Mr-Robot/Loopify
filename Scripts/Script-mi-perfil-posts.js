@@ -23,7 +23,7 @@ function PublicacionesUsuario() {
                 tipoLike = `<i class="bi bi-hand-thumbs-up me-1"></i>` 
             }
             if (publicacionresponse.idUsuario == "2177709") {
-                foto = "Imagenes/Perfil - Uziel Omar Flores Torres.png"
+                foto = "Imagenes/Perfil-Uziel-Omar-Flores-Torres.png"
                 espOp = "me-5"
                 opciones = `
                     <div class="dropdown position-absolute top-0 end-0 p-2">
@@ -58,7 +58,7 @@ function PublicacionesUsuario() {
                             <button type="button" class="btn likebtn" data-id-publicacion="${publicacionresponse.idPublicacion}">
                                 ${tipoLike}${publicacionresponse.cantidadLikes} Me gusta
                             </button>
-                            <button type="button" class="btn combtn" data-id-publicacion="${publicacionresponse.idPublicacion}" onclick="window.location.href='vista publicacion.html';">
+                            <button type="button" class="btn combtn" data-id-publicacion="${publicacionresponse.idPublicacion}" onclick="window.location.href='vista-publicacion.html';">
                                 <i class="bi bi-chat-left me-1"></i>${publicacionresponse.cantidadComentarios} Comentarios
                             </button>
                         </div>
@@ -99,7 +99,7 @@ function PublicacionNueva(idPub) {
                 tipoLike = `<i class="bi bi-hand-thumbs-up me-1"></i>` 
             }
             if (publicacionresponse.idUsuario == "2177709") {
-                foto = "Imagenes/Perfil - Uziel Omar Flores Torres.png"
+                foto = "Imagenes/Perfil-Uziel-Omar-Flores-Torres.png"
                 espOp = "me-5"
                 opciones = `
                     <div class="dropdown position-absolute top-0 end-0 p-2">

@@ -24,7 +24,7 @@ function Publicaciones() {
                 tipoLike = `<i class="bi bi-hand-thumbs-up me-1"></i>` 
             }
             if(publicacionresponse.idUsuario == "2177709"){
-                foto = "Imagenes/Perfil - Uziel Omar Flores Torres.png"
+                foto = "Imagenes/Perfil-Uziel-Omar-Flores-Torres.png"
                 espOp = "me-5"
                 opciones = `
                     <div class="dropdown position-absolute top-0 end-0 p-2">
@@ -101,7 +101,7 @@ function PublicacionNueva(idPub) {
                 tipoLike = `<i class="bi bi-hand-thumbs-up me-1"></i>` 
             }
             if (publicacionresponse.idUsuario == "2177709") {
-                foto = "Imagenes/Perfil - Uziel Omar Flores Torres.png"
+                foto = "Imagenes/Perfil-Uziel-Omar-Flores-Torres.png"
                 espOp = "me-5"
                 opciones = `
                     <div class="dropdown position-absolute top-0 end-0 p-2">

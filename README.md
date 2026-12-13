@@ -48,17 +48,17 @@ El proposito de este proyecto es aplicar los conocimientos adquiridos durante el
 - Sistema de likes para cada publicacion
 - Visualizacion de detalles de publicacion
 
-### Perfil de Usuario (mi perfil.html)
+### Perfil de Usuario (mi-perfil.html)
 - Informacion del perfil de usuario
 - Seccion de publicaciones propias
 - Formulario para crear nuevas publicaciones
 - Opciones de edicion y eliminacion de publicaciones propias
 
-### Seccion "Tu Informacion" (mi perfil - informacion.html)
+### Seccion "Tu Informacion" (mi-perfil-informacion.html)
 - Datos personales del usuario (nombre, matricula, descripcion)
 - Estadisticas de actividad
 
-### Seccion "Tus Me Gusta" (mi perfil - me gusta.html)
+### Seccion "Tus Me Gusta" (mi-perfil-me-gusta.html)
 - Lista de publicaciones a las que el usuario ha dado like
 - Visualizacion y navegacion a cada publicacion
 
@@ -94,27 +94,27 @@ El proyecto sigue un patron de arquitectura MVC (Modelo-Vista-Controlador) simpl
 Loopify/
 |
 |-- index.html                 # Pagina principal - Feed de publicaciones
-|-- mi perfil.html             # Perfil del usuario con sus publicaciones
-|-- mi perfil - informacion.html    # Informacion personal del usuario
-|-- mi perfil - me gusta.html        # Publicaciones liked por el usuario
+|-- mi-perfil.html             # Perfil del usuario con sus publicaciones
+|-- mi-perfil-informacion.html      # Informacion personal del usuario
+|-- mi-perfil-me-gusta.html          # Publicaciones liked por el usuario
 |-- vista-publicacion.html     # Vista detallada de una publicacion
 |
 |-- Scripts/
-|   |-- Script general.js      # Funciones compartidas (likes, editar, eliminar)
-|   |-- Script index.js        # Logica de la pagina de inicio
-|   |-- Script mi perfil.js    # Logica de la pagina de perfil
-|   |-- Script mi perfil posts.js    # Logica de publicaciones en perfil
-|   |-- Script mi perfil - me gusta posts.js    # Logica de likes
-|   |-- Script vista-publicacion.js   # Logica de vista de publicacion
+|   |-- Script-general.js      # Funciones compartidas (likes, editar, eliminar)
+|   |-- Script-index.js        # Logica de la pagina de inicio
+|   |-- Script-mi-perfil.js    # Logica de la pagina de perfil
+|   |-- Script-mi-perfil-posts.js    # Logica de publicaciones en perfil
+|   |-- Script-mi-perfil-me-gusta-posts.js      # Logica de likes
+|   |-- Script-vista-publicacion.js   # Logica de vista de publicacion
 |
 |-- Styles/
 |   |-- Style.css               # Estilos CSS personalizados
 |
 |-- Imagenes/
 |   |-- Logo.png                # Logo principal de Loopify
-|   |-- Logo icono.png          # Icono del logo
-|   |-- Foto portada.jpg        # Imagen de portada del perfil
-|   |-- Perfil - Uziel Omar Flores Torres.png   # Foto de perfil
+|   |-- Logo-icono.png          # Icono del logo
+|   |-- Foto-portada.jpg        # Imagen de portada del perfil
+|   |-- Perfil-Uziel-Omar-Flores-Torres.png     # Foto de perfil
 |
 |-- README.md                  # Documentacion del proyecto
 |-- LICENSE                    # Licencia del proyecto
@@ -122,7 +122,7 @@ Loopify/
 
 ### Comunicacion con la API
 
-El proyecto se comunica con una API REST externa mediante AJAX (jQuery). La configuracion de la API se encuentra en `Scripts/Script general.js`:
+El proyecto se comunica con una API REST externa mediante AJAX (jQuery). La configuracion de la API se encuentra en `Scripts/Script-general.js`:
 
 ```javascript
 var matricula = "2177709";
