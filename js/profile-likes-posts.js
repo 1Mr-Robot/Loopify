@@ -58,7 +58,7 @@ function PublicacionesLike() {
                             <button type="button" class="btn likebtn" data-id-publicacion="${publicacionresponse.idPublicacion}">
                                 ${tipoLike}${publicacionresponse.cantidadLikes} Me gusta
                             </button>
-                            <button type="button" class="btn combtn" data-id-publicacion="${publicacionresponse.idPublicacion}" onclick="window.location.href='post.html';">
+                            <button type="button" class="btn combtn" data-id-publicacion="${publicacionresponse.idPublicacion}">
                                 <i class="bi bi-chat-left me-1"></i>${publicacionresponse.cantidadComentarios} Comentarios
                             </button>
                         </div>

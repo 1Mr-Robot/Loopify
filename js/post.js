@@ -61,7 +61,7 @@ function vistaPublicacion() {
                             <button type="button" class="btn likebtn" data-id-publicacion="${publicacionresponse.idPublicacion}">
                                 ${tipoLike}${publicacionresponse.cantidadLikes} Me gusta
                             </button>
-                            <button type="button" class="btn combtn" data-id-publicacion="${publicacionresponse.idPublicacion}" onclick="window.location.href='post.html';">
+                            <button type="button" class="btn combtn" data-id-publicacion="${publicacionresponse.idPublicacion}">
                                 <i class="bi bi-chat-left me-1"></i>${publicacionresponse.cantidadComentarios} Comentarios
                             </button>
                         </div>
@@ -383,6 +383,11 @@ $("#modalEliminarCom").on("show.bs.modal", function (event) {
 $("#footerEliminarCom .btn-danger").on("click", function () {
     let idCom = $(this).data('id-comentario')
     eliminarComentario(idCom)
+})
+
+// Boton de comentarios de la publicacion (antes era un onclick en linea, que la CSP bloquea)
+$("#vistaPublicacion").on("click", ".combtn", function () {
+    window.location.href = "post.html"
 })
 
 const texto = document.getElementById("textocom")
