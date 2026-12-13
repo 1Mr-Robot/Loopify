@@ -115,8 +115,13 @@ Loopify/
 |   |-- Logo-icono.png          # Icono del logo
 |   |-- Foto-portada.jpg        # Imagen de portada del perfil
 |   |-- Perfil-Uziel-Omar-Flores-Torres.png     # Foto de perfil
+|   |-- Perfil.png              # Foto de perfil generica (otros usuarios)
 |
+|-- .dockerignore              # Archivos que se permiten en la imagen de Docker
+|-- Dockerfile                 # Imagen de Docker (Nginx) para desplegar el sitio
+|-- nginx.conf                 # Configuracion de Nginx dentro del contenedor
 |-- README.md                  # Documentacion del proyecto
+|-- CONTRIBUTING.md            # Guia tecnica de contribucion
 |-- LICENSE                    # Licencia del proyecto
 ```
 
@@ -163,6 +168,10 @@ La API soporta las siguientes operaciones:
 - **Git:** Sistema de control de versiones
 - **GitHub:** Plataforma de alojamiento de codigo
 
+### Despliegue
+- **Docker:** Contenerizacion del sitio mediante un `Dockerfile`
+- **Nginx:** Servidor web que sirve los archivos estaticos dentro del contenedor
+
 ### APIs Externas
 - **Red Social API:** API REST proporcionada por el profesor Luis Daniel Lepe Rodriguez (actualmente fuera de servicio)
 
@@ -174,6 +183,9 @@ La API soporta las siguientes operaciones:
 - Un navegador web moderno (Chrome, Firefox, Edge, Safari)
 - Conexion a internet (para cargar librerias CDN y consumir la API)
 - Servidor web local (opcional, para mejor compatibilidad con CORS)
+
+### Para Desplegar con Docker
+- Docker Engine o Docker Desktop
 
 ### Navegadores Soportados
 - Google Chrome (ultima version)
@@ -193,12 +205,50 @@ La API soporta las siguientes operaciones:
 2. **Abrir el proyecto:**
    - Opcion A: Abrir `index.html` directamente en el navegador
    - Opcion B: Usar un servidor local como Live Server en VS Code
+   - Opcion C: Desplegarlo en un contenedor (ver [Despliegue con Docker](#despliegue-con-docker))
 
 3. **Navegar por la aplicacion:**
    - Pagina de inicio: Ver el feed de publicaciones
    - Perfil: Ver y gestionar publicaciones propias
    - Tu informacion: Ver datos personales
    - Tus me gusta: Ver publicaciones liked
+
+---
+
+## Despliegue con Docker
+
+El sitio se despliega solo con el `Dockerfile`, sin Docker Compose. La imagen parte de `nginx:latest`, reemplaza la configuracion por defecto de Nginx con `nginx.conf` y copia los archivos del sitio a `/usr/share/nginx/html`. El archivo `.dockerignore` limita lo que entra en la imagen a las paginas HTML y las carpetas `Scripts/`, `Styles/` e `Imagenes/`, para que archivos como `.git` o la documentacion no queden publicados en el sitio.
+
+1. **Construir la imagen** (desde la raiz del repositorio):
+   ```bash
+   docker build -t loopify .
+   ```
+
+2. **Ejecutar el contenedor:**
+   ```bash
+   docker run -d --name loopify --restart always -p 8002:80 loopify
+   ```
+   - `-p 8002:80`: publica el puerto 80 del contenedor en el puerto 8002 del equipo
+   - `--restart always`: vuelve a iniciar el contenedor si se detiene o si se reinicia Docker
+
+3. **Abrir el sitio:** [http://localhost:8002](http://localhost:8002)
+
+### Actualizar el Despliegue
+
+Los archivos del sitio quedan dentro de la imagen al construirla, por lo que cualquier cambio requiere reconstruir la imagen y recrear el contenedor:
+
+```bash
+docker build -t loopify .
+docker rm -f loopify
+docker run -d --name loopify --restart always -p 8002:80 loopify
+```
+
+### Detener y Eliminar el Contenedor
+
+```bash
+docker stop loopify
+docker rm loopify
+```
 
 ---
 
