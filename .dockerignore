@@ -1,7 +1,6 @@
 # Lista blanca: se excluye todo del contexto de build y solo se permite
-# lo que necesita la imagen. El Dockerfile hace `COPY . /usr/share/nginx/html`,
-# asi que todo lo que no se excluya aqui queda publicado en el sitio
-# (por ejemplo .git, que permitiria descargar el historial del repositorio).
+# lo que necesita la imagen. El Dockerfile copia solo las rutas del sitio,
+# y esta lista evita ademas que archivos como .git lleguen al contexto de build.
 *
 
 # Archivos del sitio
@@ -10,5 +9,5 @@
 !styles/
 !images/
 
-# Configuracion de Nginx (la usa `COPY nginx.conf` en el Dockerfile)
+# Configuracion de Nginx (se copia a /etc/nginx/conf.d/, no al sitio publico)
 !nginx.conf

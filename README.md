@@ -172,10 +172,10 @@ Loopify/
 
 ### Frameworks y Librerias
 - **Bootstrap 5.3.3:** Framework CSS para diseno responsivo y componentes UI
-- **Bootstrap Icons:** Biblioteca de iconos vectoriales
+- **Bootstrap Icons 1.13.2:** Biblioteca de iconos vectoriales
 - **jQuery 3.7.1:** Libreria JavaScript para manipulacion del DOM y eventos
-- **Moment.js 2.29.1:** Libreria para manipulacion y formateo de fechas
-- **SweetAlert2:** Libreria para ventanas de alertas personalizadas
+- **Moment.js 2.31.0:** Libreria para manipulacion y formateo de fechas
+- **SweetAlert2 11.26.27:** Libreria para ventanas de alertas personalizadas
 
 ### Almacenamiento
 - **localStorage:** API de almacenamiento web para persistencia de datos en el navegador
@@ -251,7 +251,7 @@ Loopify/
 
 ## Despliegue con Docker
 
-El sitio se despliega solo con el `Dockerfile`, sin Docker Compose. La imagen parte de `nginx:latest`, reemplaza la configuracion por defecto de Nginx con `nginx.conf` y copia los archivos del sitio a `/usr/share/nginx/html`. El archivo `.dockerignore` limita lo que entra en la imagen a las paginas HTML y las carpetas `js/`, `styles/` e `images/`, para que archivos como `.git` o la documentacion no queden publicados en el sitio.
+El sitio se despliega solo con el `Dockerfile`, sin Docker Compose. La imagen parte de `nginx:1.31.11` (fijada por su digest), reemplaza la configuracion por defecto de Nginx con `nginx.conf` y copia los archivos del sitio a `/usr/share/nginx/html`. El archivo `.dockerignore` limita lo que entra en la imagen a las paginas HTML y las carpetas `js/`, `styles/` e `images/`, para que archivos como `.git` o la documentacion no queden publicados en el sitio.
 
 1. **Construir la imagen** (desde la raiz del repositorio):
    ```bash

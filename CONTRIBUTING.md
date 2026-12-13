@@ -132,28 +132,33 @@ El sitio se despliega unicamente con el `Dockerfile`; el proyecto no usa Docker 
 ### Dockerfile
 
 ```dockerfile
-FROM nginx:latest
+FROM nginx:1.31.11@sha256:cacb487b866d9ff19a3c0080eff3cd5279eb9fdf7cb87a8d7b2a48670c558d05
 
-# Elimina la configuración por defecto de nginx
-RUN rm /etc/nginx/conf.d/default.conf
+# Elimina la configuración por defecto de nginx y sus páginas de ejemplo
+RUN rm /etc/nginx/conf.d/default.conf /usr/share/nginx/html/*
 
 # Copia la configuración de nginx.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# Copia los archivos del sitio al directorio de nginx
-COPY . /usr/share/nginx/html
+# Copia solo los archivos del sitio al directorio de nginx
+COPY *.html /usr/share/nginx/html/
+COPY js/ /usr/share/nginx/html/js/
+COPY styles/ /usr/share/nginx/html/styles/
+COPY images/ /usr/share/nginx/html/images/
 
 EXPOSE 80
 ```
 
-1. Parte de la imagen oficial `nginx:latest`
-2. Elimina la configuracion por defecto de Nginx y la reemplaza con `nginx.conf`
-3. Copia a `/usr/share/nginx/html` los archivos que permite `.dockerignore`
+1. Parte de la imagen oficial `nginx:1.31.11`, fijada por su digest `sha256` para que cada build use exactamente la misma imagen
+2. Elimina la configuracion por defecto de Nginx y sus paginas de ejemplo, y usa `nginx.conf` en su lugar
+3. Copia a `/usr/share/nginx/html` solo las paginas HTML y las carpetas `js/`, `styles/` e `images/`
 4. Expone el puerto 80 del contenedor
+
+Para actualizar Nginx, cambia la version y el digest en `FROM`. El digest de una version se obtiene con `docker buildx imagetools inspect nginx:<version>` (linea `Digest:`).
 
 ### .dockerignore
 
-`COPY . /usr/share/nginx/html` publica en el sitio todo lo que llega al contexto de build. Para no exponer archivos como `.git` (que permitiria descargar el historial completo del repositorio), `.dockerignore` funciona como lista blanca: excluye todo y solo permite lo necesario.
+El `Dockerfile` copia al sitio solo las rutas que necesita. Ademas, `.dockerignore` funciona como lista blanca del contexto de build: excluye todo y solo permite lo necesario, para que archivos como `.git` (que permitiria descargar el historial completo del repositorio) nunca lleguen a la imagen.
 
 ```
 *
@@ -168,9 +173,9 @@ EXPOSE 80
 
 - `*` excluye todo el contenido del repositorio
 - Las lineas con `!` vuelven a incluir las paginas HTML de la raiz y las carpetas del sitio
-- `nginx.conf` debe permitirse porque el `Dockerfile` lo copia con `COPY nginx.conf`; como efecto secundario tambien se sirve en `/nginx.conf`, lo cual no expone nada que no este ya en el repositorio
+- `nginx.conf` debe permitirse porque el `Dockerfile` lo copia con `COPY nginx.conf`; se copia solo a `/etc/nginx/conf.d/`, no al directorio publico del sitio
 
-**Importante:** si se agrega una carpeta o un tipo de archivo nuevo que el sitio necesite (por ejemplo `Fuentes/` o un `.json` en la raiz), hay que permitirlo en `.dockerignore`. De lo contrario no entra en la imagen y el contenedor devuelve 404 para esas rutas, aunque funcionen con Live Server.
+**Importante:** si se agrega una carpeta o un tipo de archivo nuevo que el sitio necesite (por ejemplo `Fuentes/` o un `.json` en la raiz), hay que permitirlo en `.dockerignore` y agregar su `COPY` en el `Dockerfile`. De lo contrario no entra en la imagen y el contenedor devuelve 404 para esas rutas, aunque funcionen con Live Server.
 
 ### nginx.conf
 
@@ -179,14 +184,40 @@ server {
     listen 80;
     server_name localhost;
 
+    # No revela la version de Nginx en cabeceras ni paginas de error
+    server_tokens off;
+
     root /usr/share/nginx/html;
     index index.html;
+
+    # Content Security Policy: solo se ejecutan los scripts propios y los archivos exactos de CDN
+    # que usa el sitio. Bloquea scripts en linea y atributos como onclick.
+    # Al agregar o actualizar una libreria de CDN hay que agregar aqui su URL exacta.
+    set $csp "default-src 'self';";
+    set $csp "${csp} script-src 'self' https://code.jquery.com/jquery-3.7.1.js https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.31.0/moment.min.js https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.31.0/locale/es.min.js https://cdn.jsdelivr.net/npm/sweetalert2@11.26.27/dist/sweetalert2.all.min.js;";
+    # 'unsafe-inline' en estilos: SweetAlert2 inyecta sus estilos y las paginas usan atributos style
+    set $csp "${csp} style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css;";
+    set $csp "${csp} font-src https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/fonts/;";
+    set $csp "${csp} img-src 'self' data:;";
+    set $csp "${csp} connect-src 'self';";
+    set $csp "${csp} object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
+    add_header Content-Security-Policy $csp always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
 
     location / {
         try_files $uri $uri/ =404;
     }
 }
 ```
+
+- `server_tokens off` oculta la version de Nginx en las cabeceras y en las paginas de error
+- `Content-Security-Policy` solo permite ejecutar los scripts propios y los archivos exactos de CDN de la tabla de librerias. Bloquea los scripts en linea y los atributos como `onclick`: por eso los botones de navegacion usan `data-href` con un listener en `js/profile.js`, y los botones de comentarios usan manejadores delegados de jQuery. Si se agrega o actualiza una libreria de CDN, hay que agregar su URL exacta a la CSP
+- `style-src` permite `'unsafe-inline'` porque SweetAlert2 inyecta sus estilos y las paginas usan atributos `style`
+- `frame-ancestors 'none'` y `X-Frame-Options` impiden mostrar el sitio dentro de un iframe (clickjacking); `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy` completan el endurecimiento
 
 - Sirve los archivos estaticos desde `/usr/share/nginx/html`
 - `index.html` es la pagina por defecto al entrar a `/`
@@ -233,14 +264,22 @@ docker run -d --name loopify --restart always -p 8002:80 loopify
 | **jQuery** | 3.7.1 | Manipulacion DOM, AJAX | `https://code.jquery.com/jquery-3.7.1.js` |
 | **Bootstrap** | 5.3.3 | Framework CSS, componentes UI | `https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css` |
 | **Bootstrap JS** | 5.3.3 | Componentes interactivos | `https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js` |
-| **Bootstrap Icons** | - | Iconos vectoriales | `https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css` |
-| **Moment.js** | 2.29.1 | Formateo de fechas | `https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js` |
-| **Moment.js Locale ES** | 2.29.1 | Localizacion en espanol | `https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/locale/es.min.js` |
-| **SweetAlert2** | 11 | Alertas personalizadas | `https://cdn.jsdelivr.net/npm/sweetalert2@11` |
+| **Bootstrap Icons** | 1.13.2 | Iconos vectoriales | `https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css` |
+| **Moment.js** | 2.31.0 | Formateo de fechas | `https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.31.0/moment.min.js` |
+| **Moment.js Locale ES** | 2.31.0 | Localizacion en espanol | `https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.31.0/locale/es.min.js` |
+| **SweetAlert2** | 11.26.27 | Alertas personalizadas | `https://cdn.jsdelivr.net/npm/sweetalert2@11.26.27/dist/sweetalert2.all.min.js` |
 
 ### Integridad de Recursos (SRI)
 
-El proyecto utiliza Subresource Integrity (SRI) para verificar la integridad de los recursos CDN:
+Todos los recursos de CDN usan una version exacta y Subresource Integrity (SRI): si el archivo que entrega el CDN cambia, el navegador no lo carga. No uses versiones flotantes como `@11` o sin version, porque su contenido cambia con cada publicacion y el hash deja de coincidir.
+
+Para actualizar una libreria, cambia la version en la URL, calcula el nuevo hash y actualiza la URL en la CSP de `nginx.conf`:
+
+```bash
+curl -s <url-del-archivo> | openssl dgst -sha384 -binary | openssl base64 -A
+```
+
+Ejemplo:
 
 ```html
 <script src="https://code.jquery.com/jquery-3.7.1.js" 

@@ -32,3 +32,10 @@ function ajustarCosas() {
 
 window.addEventListener("resize", ajustarCosas);
 ajustarCosas();
+
+// Navegacion entre las secciones del perfil (antes era un onclick en linea, que la CSP bloquea)
+document.querySelectorAll("button[data-href]").forEach(function (boton) {
+    boton.addEventListener("click", function () {
+        window.location.href = boton.dataset.href
+    })
+})
