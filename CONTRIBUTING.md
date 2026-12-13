@@ -12,22 +12,23 @@ Este documento contiene toda la informacion tecnica necesaria para entender, mod
 
 1. [Configuracion del Entorno](#configuracion-del-entorno)
 2. [Estructura del Proyecto](#estructura-del-proyecto)
-3. [Tecnologias y Dependencias](#tecnologias-y-dependencias)
-4. [Sistema de Datos (localStorage)](#sistema-de-datos-localstorage)
-5. [Modulo de Configuracion y Datos](#modulo-de-configuracion-y-datos)
-6. [Script General](#script-general)
-7. [Script Index](#script-index)
-8. [Script Mi Perfil](#script-mi-perfil)
-9. [Script Mi Perfil Posts](#script-mi-perfil-posts)
-10. [Script Mi Perfil Me Gusta Posts](#script-mi-perfil-me-gusta-posts)
-11. [Script Vista Publicacion](#script-publicacion)
-12. [Estructura HTML](#estructura-html)
-13. [Estilos CSS](#estilos-css)
-14. [Comunicacion entre Paginas](#comunicacion-entre-paginas)
-15. [Manejo de Errores](#manejo-de-errores)
-16. [Validacion de Formularios](#validacion-de-formularios)
-17. [Convenciones de Codigo](#convenciones-de-codigo)
-18. [Migracion a API REST](#migracion-a-api-rest)
+3. [Despliegue con Docker](#despliegue-con-docker)
+4. [Tecnologias y Dependencias](#tecnologias-y-dependencias)
+5. [Sistema de Datos (localStorage)](#sistema-de-datos-localstorage)
+6. [Modulo de Configuracion y Datos](#modulo-de-configuracion-y-datos)
+7. [Script General](#script-general)
+8. [Script Index](#script-index)
+9. [Script Mi Perfil](#script-mi-perfil)
+10. [Script Mi Perfil Posts](#script-mi-perfil-posts)
+11. [Script Mi Perfil Me Gusta Posts](#script-mi-perfil-me-gusta-posts)
+12. [Script Vista Publicacion](#script-publicacion)
+13. [Estructura HTML](#estructura-html)
+14. [Estilos CSS](#estilos-css)
+15. [Comunicacion entre Paginas](#comunicacion-entre-paginas)
+16. [Manejo de Errores](#manejo-de-errores)
+17. [Validacion de Formularios](#validacion-de-formularios)
+18. [Convenciones de Codigo](#convenciones-de-codigo)
+19. [Migracion a API REST](#migracion-a-api-rest)
 
 ---
 
@@ -37,6 +38,7 @@ Este documento contiene toda la informacion tecnica necesaria para entender, mod
 - Navegador web moderno (Chrome 90+, Firefox 88+, Edge 90+, Safari 14+)
 - Editor de codigo (Visual Studio Code recomendado)
 - Servidor local para desarrollo (opcional pero recomendado)
+- Docker (opcional, solo para desplegar el sitio en un contenedor)
 
 ### Instalacion para Desarrollo
 
@@ -113,10 +115,112 @@ Loopify/
 |   |-- Perfil-Uziel-Omar-Flores-Torres.png  # Foto de perfil del usuario
 |   |-- Perfil.png                   # Foto de perfil generica (otros usuarios)
 |
+|-- .dockerignore                    # Lista blanca de archivos que entran en la imagen
+|-- Dockerfile                       # Imagen de Docker basada en Nginx
+|-- nginx.conf                       # Configuracion del servidor Nginx del contenedor
 |-- README.md                        # Documentacion general
 |-- CONTRIBUTING.md                  # Este archivo
 |-- LICENSE                          # Licencia del proyecto
 ```
+
+---
+
+## Despliegue con Docker
+
+El sitio se despliega unicamente con el `Dockerfile`; el proyecto no usa Docker Compose. Los parametros de ejecucion (nombre del contenedor, puerto y politica de reinicio) se pasan directamente a `docker run`.
+
+### Dockerfile
+
+```dockerfile
+FROM nginx:latest
+
+# Elimina la configuración por defecto de nginx
+RUN rm /etc/nginx/conf.d/default.conf
+
+# Copia la configuración de nginx.conf
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# Copia los archivos del sitio al directorio de nginx
+COPY . /usr/share/nginx/html
+
+EXPOSE 80
+```
+
+1. Parte de la imagen oficial `nginx:latest`
+2. Elimina la configuracion por defecto de Nginx y la reemplaza con `nginx.conf`
+3. Copia a `/usr/share/nginx/html` los archivos que permite `.dockerignore`
+4. Expone el puerto 80 del contenedor
+
+### .dockerignore
+
+`COPY . /usr/share/nginx/html` publica en el sitio todo lo que llega al contexto de build. Para no exponer archivos como `.git` (que permitiria descargar el historial completo del repositorio), `.dockerignore` funciona como lista blanca: excluye todo y solo permite lo necesario.
+
+```
+*
+
+!*.html
+!Scripts/
+!Styles/
+!Imagenes/
+
+!nginx.conf
+```
+
+- `*` excluye todo el contenido del repositorio
+- Las lineas con `!` vuelven a incluir las paginas HTML de la raiz y las carpetas del sitio
+- `nginx.conf` debe permitirse porque el `Dockerfile` lo copia con `COPY nginx.conf`; como efecto secundario tambien se sirve en `/nginx.conf`, lo cual no expone nada que no este ya en el repositorio
+
+**Importante:** si se agrega una carpeta o un tipo de archivo nuevo que el sitio necesite (por ejemplo `Fuentes/` o un `.json` en la raiz), hay que permitirlo en `.dockerignore`. De lo contrario no entra en la imagen y el contenedor devuelve 404 para esas rutas, aunque funcionen con Live Server.
+
+### nginx.conf
+
+```nginx
+server {
+    listen 80;
+    server_name localhost;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+```
+
+- Sirve los archivos estaticos desde `/usr/share/nginx/html`
+- `index.html` es la pagina por defecto al entrar a `/`
+- `try_files` devuelve el archivo solicitado o un error 404 si no existe; no hay reescritura de rutas
+
+### Comandos
+
+| Accion | Comando |
+|--------|---------|
+| Construir la imagen | `docker build -t loopify .` |
+| Ejecutar el contenedor | `docker run -d --name loopify --restart always -p 8002:80 loopify` |
+| Ver logs de Nginx | `docker logs -f loopify` |
+| Detener el contenedor | `docker stop loopify` |
+| Eliminar el contenedor | `docker rm loopify` |
+
+Con el contenedor en ejecucion, el sitio queda disponible en `http://localhost:8002`.
+
+- `-p 8002:80`: publica el puerto 80 del contenedor en el puerto 8002 del equipo
+- `--restart always`: vuelve a iniciar el contenedor si se detiene o si se reinicia Docker
+
+### Aplicar Cambios
+
+Los archivos se copian a la imagen durante el `docker build`, asi que editar el codigo no cambia el contenedor en ejecucion. Para publicar cambios hay que reconstruir la imagen y recrear el contenedor:
+
+```bash
+docker build -t loopify .
+docker rm -f loopify
+docker run -d --name loopify --restart always -p 8002:80 loopify
+```
+
+### Consideraciones
+
+- **Mayusculas y minusculas:** Nginx corre sobre Linux, donde las rutas distinguen mayusculas de minusculas. Un enlace a `scripts/script-general.js` funciona con Live Server en Windows, pero en el contenedor devuelve 404 porque el archivo es `Scripts/Script-general.js`.
+- **Nombres de archivo:** Los archivos del proyecto no llevan espacios (se usan guiones), para que las rutas en `href`/`src` no necesiten codificarse como `%20`.
 
 ---
 
