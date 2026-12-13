@@ -3,8 +3,8 @@ function generarHTMLPublicacionVista(publicacionresponse) {
         `<i class="bi bi-hand-thumbs-up-fill me-1"></i>` : 
         `<i class="bi bi-hand-thumbs-up me-1"></i>`;
     let foto = publicacionresponse.idUsuario == "2177709" ? 
-        "Imagenes/Perfil-Uziel-Omar-Flores-Torres.png" : 
-        "Imagenes/Perfil.png";
+        "images/profile.webp" : 
+        "images/default-profile.png";
     let espOp = publicacionresponse.idUsuario == "2177709" ? "me-5" : "";
     let opciones = publicacionresponse.idUsuario == "2177709" ? `
         <div class="dropdown position-absolute top-0 end-0 p-2">
@@ -55,8 +55,8 @@ function generarHTMLPublicacionVista(publicacionresponse) {
 
 function generarHTMLComentario(publicacionresponse) {
     let foto = publicacionresponse.idUsuario == "2177709" ? 
-        "Imagenes/Perfil-Uziel-Omar-Flores-Torres.png" : 
-        "Imagenes/Perfil.png";
+        "images/profile.webp" : 
+        "images/default-profile.png";
     let espOp = publicacionresponse.idUsuario == "2177709" ? "me-5" : "";
     let opciones = publicacionresponse.idUsuario == "2177709" ? `
         <div class="dropdown position-absolute top-0 end-0 p-2">

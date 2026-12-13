@@ -6,9 +6,9 @@
 
 # Archivos del sitio
 !*.html
-!Scripts/
-!Styles/
-!Imagenes/
+!js/
+!styles/
+!images/
 
 # Configuracion de Nginx (la usa `COPY nginx.conf` en el Dockerfile)
 !nginx.conf

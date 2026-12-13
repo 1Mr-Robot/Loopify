@@ -42,21 +42,21 @@ El proposito de este proyecto es aplicar los conocimientos adquiridos durante el
 - Sistema de likes para cada publicacion
 - Visualizacion de detalles de publicacion
 
-### Perfil de Usuario (mi-perfil.html)
+### Perfil de Usuario (profile.html)
 - Informacion del perfil de usuario
 - Seccion de publicaciones propias
 - Formulario para crear nuevas publicaciones
 - Opciones de edicion y eliminacion de publicaciones propias
 
-### Seccion "Tu Informacion" (mi-perfil-informacion.html)
+### Seccion "Tu Informacion" (profile-information.html)
 - Datos personales del usuario (nombre, matricula, descripcion)
 - Estadisticas de actividad
 
-### Seccion "Tus Me Gusta" (mi-perfil-me-gusta.html)
+### Seccion "Tus Me Gusta" (profile-likes.html)
 - Lista de publicaciones a las que el usuario ha dado like
 - Visualizacion y navegacion a cada publicacion
 
-### Vista de Publicacion (publicacion.html)
+### Vista de Publicacion (post.html)
 - Vista detallada de una publicacion individual
 - Sistema de comentarios
 - Seccion para escribir nuevos comentarios
@@ -101,28 +101,28 @@ El proyecto utiliza **localStorage** para almacenar y persistir los datos:
 Loopify/
 |
 |-- index.html                              # Pagina principal - Feed de publicaciones
-|-- mi-perfil.html                          # Perfil del usuario con sus publicaciones
-|-- mi-perfil-informacion.html              # Informacion personal del usuario
-|-- mi-perfil-me-gusta.html                 # Publicaciones liked por el usuario
-|-- publicacion.html                        # Vista detallada de una publicacion
+|-- profile.html                            # Perfil del usuario con sus publicaciones
+|-- profile-information.html                # Informacion personal del usuario
+|-- profile-likes.html                      # Publicaciones liked por el usuario
+|-- post.html                               # Vista detallada de una publicacion
 |
-|-- Scripts/
-|   |-- Script-general.js                   # Sistema de datos y funciones compartidas
-|   |-- Script-index.js                     # Logica de la pagina de inicio
-|   |-- Script-mi-perfil.js                 # Logica de la pagina de perfil (responsive)
-|   |-- Script-mi-perfil-posts.js           # Logica de publicaciones en perfil
-|   |-- Script-mi-perfil-me-gusta-posts.js  # Logica de seccion de likes
-|   |-- Script-publicacion.js               # Logica de vista de publicacion
+|-- js/
+|   |-- api-connection.js                   # Sistema de datos y funciones compartidas
+|   |-- index.js                            # Logica de la pagina de inicio
+|   |-- profile.js                          # Logica de la pagina de perfil (responsive)
+|   |-- profile-posts.js                    # Logica de publicaciones en perfil
+|   |-- profile-likes-posts.js              # Logica de seccion de likes
+|   |-- post.js                             # Logica de vista de publicacion
 |
-|-- Styles/
-|   |-- Style.css                           # Estilos CSS personalizados
+|-- styles/
+|   |-- layout.css                          # Estilos CSS personalizados
 |
-|-- Imagenes/
-|   |-- Logo.png                            # Logo principal de Loopify
-|   |-- Logo-icono.png                      # Icono del logo
-|   |-- Foto-portada.jpg                    # Imagen de portada del perfil
-|   |-- Perfil-Uziel-Omar-Flores-Torres.png # Foto de perfil del usuario
-|   |-- Perfil.png                          # Foto generica para otros usuarios
+|-- images/
+|   |-- logo.png                            # Logo principal de Loopify
+|   |-- favicon.png                         # Icono del logo
+|   |-- banner.webp                         # Imagen de portada del perfil
+|   |-- profile.webp                        # Foto de perfil del usuario
+|   |-- default-profile.png                 # Foto generica para otros usuarios
 |
 |-- .dockerignore                          # Archivos que se permiten en la imagen de Docker
 |-- Dockerfile                             # Imagen de Docker (Nginx) para desplegar el sitio
@@ -251,7 +251,7 @@ Loopify/
 
 ## Despliegue con Docker
 
-El sitio se despliega solo con el `Dockerfile`, sin Docker Compose. La imagen parte de `nginx:latest`, reemplaza la configuracion por defecto de Nginx con `nginx.conf` y copia los archivos del sitio a `/usr/share/nginx/html`. El archivo `.dockerignore` limita lo que entra en la imagen a las paginas HTML y las carpetas `Scripts/`, `Styles/` e `Imagenes/`, para que archivos como `.git` o la documentacion no queden publicados en el sitio.
+El sitio se despliega solo con el `Dockerfile`, sin Docker Compose. La imagen parte de `nginx:latest`, reemplaza la configuracion por defecto de Nginx con `nginx.conf` y copia los archivos del sitio a `/usr/share/nginx/html`. El archivo `.dockerignore` limita lo que entra en la imagen a las paginas HTML y las carpetas `js/`, `styles/` e `images/`, para que archivos como `.git` o la documentacion no queden publicados en el sitio.
 
 1. **Construir la imagen** (desde la raiz del repositorio):
    ```bash

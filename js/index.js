@@ -1,10 +1,12 @@
-function generarHTMLPublicacionPerfil(publicacionresponse, contenedor) {
+function generarHTMLPublicacion(publicacionresponse, contenedor) {
     let tipoLike = publicacionresponse.likePropio ? 
         `<i class="bi bi-hand-thumbs-up-fill me-1"></i>` : 
         `<i class="bi bi-hand-thumbs-up me-1"></i>`;
-    let foto = "Imagenes/Perfil-Uziel-Omar-Flores-Torres.png";
-    let espOp = "me-5";
-    let opciones = `
+    let foto = publicacionresponse.idUsuario == "2177709" ? 
+        "images/profile.webp" : 
+        "images/default-profile.png";
+    let espOp = publicacionresponse.idUsuario == "2177709" ? "me-5" : "";
+    let opciones = publicacionresponse.idUsuario == "2177709" ? `
         <div class="dropdown position-absolute top-0 end-0 p-2">
             <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                 <i class="bi bi-gear-fill"></i>
@@ -14,7 +16,7 @@ function generarHTMLPublicacionPerfil(publicacionresponse, contenedor) {
                 <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#modalEliminar" data-id-publicacion="${publicacionresponse.idPublicacion}"><i class="bi bi-trash me-1"></i></i>Eliminar</a></li>
             </ul>
         </div>
-    `;
+    ` : "";
     let contenido = publicacionresponse.contenido.replace(/\n/g, '<br>');
     let fecha = publicacionresponse.fechaPublicacion;
     let fechaTexto = moment(fecha).locale('es').format('L');
@@ -47,48 +49,29 @@ function generarHTMLPublicacionPerfil(publicacionresponse, contenedor) {
     `;
     
     if (contenedor === "prepend") {
-        $("#PublicacionesUsuario").prepend(publicacion);
+        $("#Publicaciones").prepend(publicacion);
     } else {
-        $("#PublicacionesUsuario").append(publicacion);
+        $("#Publicaciones").append(publicacion);
     }
 }
 
-function actualizarContadorComentarios(idPub) {
-    let comentarios = obtenerComentarios();
-    let cantidad = comentarios.filter(c => c.idPublicacion == idPub).length;
+function Publicaciones() {
+    $("#Publicaciones").empty();
     
     let publicaciones = obtenerPublicaciones();
-    let pubIndex = publicaciones.findIndex(p => p.idPublicacion == idPub);
-    if (pubIndex !== -1) {
-        publicaciones[pubIndex].cantidadComentarios = cantidad;
-        guardarPublicaciones(publicaciones);
-    }
+    publicaciones.sort((a, b) => new Date(b.fechaPublicacion) - new Date(a.fechaPublicacion));
     
-    let btn = $(`.combtn[data-id-publicacion="${idPub}"]`);
-    if (btn.length) {
-        btn.html(`<i class="bi bi-chat-left me-1"></i> ${cantidad} Comentarios`);
-    }
-}
-
-function PublicacionesUsuario() {
-    $("#PublicacionesUsuario").empty();
-    
-    let publicaciones = obtenerPublicaciones();
-    let publicacionesUsuario = publicaciones
-        .filter(p => p.idUsuario === matricula)
-        .sort((a, b) => new Date(b.fechaPublicacion) - new Date(a.fechaPublicacion));
-    
-    $(publicacionesUsuario).each(function (index, publicacionresponse) {
-        generarHTMLPublicacionPerfil(publicacionresponse, "append");
+    $(publicaciones).each(function (index, publicacionresponse) {
+        generarHTMLPublicacion(publicacionresponse, "append");
     });
     
-    if (publicacionesUsuario.length === 0) {
-        $("#PublicacionesUsuario").html(`
+    if (publicaciones.length === 0) {
+        $("#Publicaciones").html(`
             <div class="card mb-3 clrtar">
                 <div class="card-body text-center">
-                    <i class="bi bi-camera fs-1 text-body-secondary"></i>
-                    <h5 class="mt-3">No has publicado nada</h5>
-                    <p class="text-body-secondary">Comparte tus pensamientos en el inicio!</p>
+                    <i class="bi bi-inbox fs-1 text-body-secondary"></i>
+                    <h5 class="mt-3">No hay publicaciones</h5>
+                    <p class="text-body-secondary">Se la primera en publicar algo!</p>
                 </div>
             </div>
         `);
@@ -99,8 +82,8 @@ function PublicacionNueva(idPub) {
     let publicaciones = obtenerPublicaciones();
     let publicacion = publicaciones.find(p => p.idPublicacion == idPub);
     
-    if (publicacion && publicacion.idUsuario === matricula) {
-        generarHTMLPublicacionPerfil(publicacion, "prepend");
+    if (publicacion) {
+        generarHTMLPublicacion(publicacion, "prepend");
     }
 }
 
@@ -165,10 +148,10 @@ $("#publicar").submit(function (event) {
     this.classList.add('was-validated');
 });
 
-$("#PublicacionesUsuario").on("click", ".combtn", function () {
+$("#Publicaciones").on("click", ".combtn", function () {
     let idPub = $(this).data("id-publicacion");
     localStorage.setItem("idPub", idPub);
-    window.location.href = "publicacion.html";
+    window.location.href = "post.html";
 });
 
 const texto = document.getElementById("textopub");
@@ -189,5 +172,5 @@ editar.addEventListener("input", function() {
 
 $(document).ready(function () {
     inicializarDatos();
-    PublicacionesUsuario();
+    Publicaciones();
 });
