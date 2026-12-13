@@ -12,12 +12,12 @@ Este documento contiene toda la informacion tecnica necesaria para entender, mod
 4. [Tecnologias y Dependencias](#tecnologias-y-dependencias)
 5. [API REST](#api-rest)
 6. [Modulo de Configuracion](#modulo-de-configuracion)
-7. [Script General](#script-general)
+7. [Script API Connection](#script-api-connection)
 8. [Script Index](#script-index)
-9. [Script Mi Perfil](#script-mi-perfil)
-10. [Script Mi Perfil Posts](#script-mi-perfil-posts)
-11. [Script Mi Perfil Me Gusta Posts](#script-mi-perfil-me-gusta-posts)
-12. [Script Vista Publicacion](#script-vista-publicacion)
+9. [Script Profile](#script-profile)
+10. [Script Profile Posts](#script-profile-posts)
+11. [Script Profile Likes Posts](#script-profile-likes-posts)
+12. [Script Post](#script-post)
 13. [Estructura HTML](#estructura-html)
 14. [Estilos CSS](#estilos-css)
 15. [Comunicacion entre Paginas](#comunicacion-entre-paginas)
@@ -73,40 +73,40 @@ var dominio = "https://redsocial.luislepe.tech/api/";
 ```
 Loopify/
 |
-|-- index.html                      # Pagina principal - Feed de publicaciones
-|                                     # Carga: Script-general.js, Script-index.js
+|-- index.html                       # Pagina principal - Feed de publicaciones
+|                                    # Carga: api-connection.js, index.js
 |
-|-- mi-perfil.html                   # Perfil del usuario
-|                                     # Carga: Script-general.js, Script-mi-perfil-posts.js,
-|                                     #         Script-mi-perfil.js
+|-- profile.html                     # Perfil del usuario
+|                                    # Carga: api-connection.js, profile-posts.js,
+|                                    #        profile.js
 |
-|-- mi-perfil-informacion.html       # Informacion del perfil (estatica)
+|-- profile-information.html         # Informacion del perfil (estatica)
+|                                    # Carga: profile.js
 |
-|-- mi-perfil-me-gusta.html          # Lista de publicaciones liked
-|                                     # Carga: Script-general.js,
-|                                     #         Script-mi-perfil-me-gusta-posts.js
+|-- profile-likes.html               # Lista de publicaciones liked
+|                                    # Carga: api-connection.js, profile-likes-posts.js,
+|                                    #        profile.js
 |
-|-- vista-publicacion.html           # Vista detallada de publicacion
-|                                     # Carga: Script-general.js,
-|                                     #         Script-vista-publicacion.js
+|-- post.html                        # Vista detallada de publicacion
+|                                    # Carga: api-connection.js, post.js
 |
-|-- Scripts/
-|   |-- Script-general.js            # Funciones compartidas (CRUD likes, editar, eliminar)
-|   |-- Script-index.js              # Logica del feed principal
-|   |-- Script-mi-perfil.js          # Logica de ajuste responsivo del perfil
-|   |-- Script-mi-perfil-posts.js    # Logica de publicaciones del perfil
-|   |-- Script-mi-perfil-me-gusta-posts.js    # Logica de seccion likes
-|   |-- Script-vista-publicacion.js # Logica de vista de publicacion y comentarios
+|-- js/
+|   |-- api-connection.js            # Configuracion de la API y funciones compartidas (CRUD likes, editar, eliminar)
+|   |-- index.js                     # Logica del feed principal
+|   |-- profile.js                   # Logica de ajuste responsivo del perfil
+|   |-- profile-posts.js             # Logica de publicaciones del perfil
+|   |-- profile-likes-posts.js       # Logica de seccion likes
+|   |-- post.js                      # Logica de vista de publicacion y comentarios
 |
-|-- Styles/
-|   |-- Style.css                    # Estilos personalizados globales
+|-- styles/
+|   |-- layout.css                   # Estilos personalizados globales
 |
-|-- Imagenes/                        # Recursos graficos
-|   |-- Logo.png                     # Logo principal
-|   |-- Logo-icono.png               # Icono del logo (favicon)
-|   |-- Foto-portada.jpg             # Imagen de portada
-|   |-- Perfil-Uziel-Omar-Flores-Torres.png    # Foto de perfil del usuario
-|   |-- Perfil.png                   # Foto de perfil generica (otros usuarios)
+|-- images/                          # Recursos graficos
+|   |-- logo.png                     # Logo principal
+|   |-- favicon.png                  # Icono del logo (favicon)
+|   |-- banner.webp                  # Imagen de portada
+|   |-- profile.webp                 # Foto de perfil del usuario
+|   |-- default-profile.png          # Foto de perfil generica (otros usuarios)
 |
 |-- .dockerignore                    # Lista blanca de archivos que entran en la imagen
 |-- Dockerfile                       # Imagen de Docker basada en Nginx
@@ -152,9 +152,9 @@ EXPOSE 80
 *
 
 !*.html
-!Scripts/
-!Styles/
-!Imagenes/
+!js/
+!styles/
+!images/
 
 !nginx.conf
 ```
@@ -212,7 +212,7 @@ docker run -d --name loopify --restart always -p 8002:80 loopify
 
 ### Consideraciones
 
-- **Mayusculas y minusculas:** Nginx corre sobre Linux, donde las rutas distinguen mayusculas de minusculas. Un enlace a `scripts/script-general.js` funciona con Live Server en Windows, pero en el contenedor devuelve 404 porque el archivo es `Scripts/Script-general.js`.
+- **Mayusculas y minusculas:** Nginx corre sobre Linux, donde las rutas distinguen mayusculas de minusculas. Un enlace a `JS/Index.js` funciona con Live Server en Windows, pero en el contenedor devuelve 404 porque el archivo es `js/index.js`.
 - **Nombres de archivo:** Los archivos del proyecto no llevan espacios (se usan guiones), para que las rutas en `href`/`src` no necesiten codificarse como `%20`.
 
 ---
@@ -343,7 +343,7 @@ La API REST consume datos del endpoint base: `https://redsocial.luislepe.tech/ap
 ## Modulo de Configuracion
 
 ### Ubicacion
-`Scripts/Script-general.js` (lineas 1-3)
+`js/api-connection.js` (lineas 1-3)
 
 ### Descripcion
 Contiene las variables globales de configuracion utilizadas en todas las paginas.
@@ -361,10 +361,10 @@ var dominio = "https://redsocial.luislepe.tech/api/";
 
 ---
 
-## Script General
+## Script API Connection
 
 ### Ubicacion
-`Scripts/Script-general.js`
+`js/api-connection.js`
 
 ### Proposito
 Contiene funciones compartidas y reutilizables usadas en multiples paginas.
@@ -517,7 +517,7 @@ $("#modalEliminar").on("show.bs.modal", function (event) { ... });
 ## Script Index
 
 ### Ubicacion
-`Scripts/Script-index.js`
+`js/index.js`
 
 ### Proposito
 Controla la funcionalidad de la pagina principal (feed de publicaciones).
@@ -604,7 +604,7 @@ $("#publicar").submit(function (event) { ... });
 $("#Publicaciones").on("click", ".combtn", function () { ... });
 ```
 
-Al hacer clic en "Comentarios", almacena el ID de publicacion en `localStorage` y redirige a `vista-publicacion.html`.
+Al hacer clic en "Comentarios", almacena el ID de publicacion en `localStorage` y redirige a `post.html`.
 
 ---
 
@@ -622,10 +622,10 @@ texto.addEventListener("input", function() {
 
 ---
 
-## Script Mi Perfil
+## Script Profile
 
 ### Ubicacion
-`Scripts/Script-mi-perfil.js`
+`js/profile.js`
 
 ### Proposito
 Maneja el ajuste responsivo de elementos del perfil cuando cambia el tamano de la ventana.
@@ -655,10 +655,10 @@ ajustarCosas(); // Ejecucion inicial
 
 ---
 
-## Script Mi Perfil Posts
+## Script Profile Posts
 
 ### Ubicacion
-`Scripts/Script-mi-perfil-posts.js`
+`js/profile-posts.js`
 
 ### Proposito
 Carga las publicaciones del usuario actual en su perfil.
@@ -674,20 +674,20 @@ function PublicacionesUsuario()
 
 **Endpoint:** `dominio + "Publicaciones/all/" + matricula + "/" + matricula`
 
-**Diferencia con `Publicaciones()` en Script-index.js:**
+**Diferencia con `Publicaciones()` en `js/index.js`:**
 - El segundo parametro `matricula` indica que filtra solo las publicaciones del usuario
 
 ---
 
 #### `crearPublicacion()`
-Similar a Script-index.js pero sin la logica de switch de errores detallada.
+Similar a `js/index.js` pero sin la logica de switch de errores detallada.
 
 ---
 
-## Script Mi Perfil Me Gusta Posts
+## Script Profile Likes Posts
 
 ### Ubicacion
-`Scripts/Script-mi-perfil-me-gusta-posts.js`
+`js/profile-likes-posts.js`
 
 ### Proposito
 Carga las publicaciones que el usuario ha dado like.
@@ -712,16 +712,16 @@ Elimina un like y remueve la publicacion de la lista.
 function eliminarLikePost(idPub, botonLike)
 ```
 
-**Diferencia con `eliminarLike()` en Script-general.js:**
+**Diferencia con `eliminarLike()` en `js/api-connection.js`:**
 - No decrementa el contador visualmente
 - Remueve directamente la publicacion del DOM (`pub.remove()`)
 
 ---
 
-## Script Vista Publicacion
+## Script Post
 
 ### Ubicacion
-`Scripts/Script-vista-publicacion.js`
+`js/post.js`
 
 ### Proposito
 Maneja la vista detallada de una publicacion y su sistema de comentarios.
@@ -875,7 +875,7 @@ Todas las paginas siguen la misma estructura base:
 <nav class="navbar navbar-expand-lg bg-dark-subtle border-bottom border-body fixed-top">
     <div class="container-fluid">
         <a class="navbar-brand" href="index.html">
-            <img src="Imagenes/Logo.png" alt="Logo" height="30" class="d-inline-block align-text-top logo me-2">
+            <img src="images/logo.png" alt="Logo" height="30" class="d-inline-block align-text-top logo me-2">
             Loopify
         </a>
         <!-- Menu toggle -->
@@ -951,7 +951,7 @@ Todas las paginas siguen la misma estructura base:
 ## Estilos CSS
 
 ### Ubicacion
-`Styles/Style.css`
+`styles/layout.css`
 
 ### Reset Global
 
@@ -1024,10 +1024,10 @@ html, body {
 El proyecto utiliza `localStorage` para pasar datos entre paginas:
 
 ```javascript
-// Guardar (en index.html, mi-perfil.html, etc.)
+// Guardar (en index.html, profile.html, etc.)
 localStorage.setItem("idPub", idPub);
 
-// Leer (en vista-publicacion.html)
+// Leer (en post.html)
 let idPub = localStorage.getItem("idPub");
 ```
 
@@ -1040,10 +1040,10 @@ let idPub = localStorage.getItem("idPub");
 index.html
     |
     +-- Clic en "Comentarios" --> localStorage.setItem("idPub", id)
-    |                               window.location.href = "vista-publicacion.html"
+    |                               window.location.href = "post.html"
     |
     v
-vista-publicacion.html
+post.html
     |
     +-- Lee localStorage.getItem("idPub")
     +-- Carga datos de la publicacion
@@ -1091,7 +1091,7 @@ Swal.fire({
 });
 ```
 
-**Errores Especificos (crearPublicacion en Script-index.js):**
+**Errores Especificos (crearPublicacion en `js/index.js`):**
 ```javascript
 switch(codigoRespuesta) {
     case 400:

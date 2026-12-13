@@ -48,21 +48,21 @@ El proposito de este proyecto es aplicar los conocimientos adquiridos durante el
 - Sistema de likes para cada publicacion
 - Visualizacion de detalles de publicacion
 
-### Perfil de Usuario (mi-perfil.html)
+### Perfil de Usuario (profile.html)
 - Informacion del perfil de usuario
 - Seccion de publicaciones propias
 - Formulario para crear nuevas publicaciones
 - Opciones de edicion y eliminacion de publicaciones propias
 
-### Seccion "Tu Informacion" (mi-perfil-informacion.html)
+### Seccion "Tu Informacion" (profile-information.html)
 - Datos personales del usuario (nombre, matricula, descripcion)
 - Estadisticas de actividad
 
-### Seccion "Tus Me Gusta" (mi-perfil-me-gusta.html)
+### Seccion "Tus Me Gusta" (profile-likes.html)
 - Lista de publicaciones a las que el usuario ha dado like
 - Visualizacion y navegacion a cada publicacion
 
-### Vista de Publicacion (vista-publicacion.html)
+### Vista de Publicacion (post.html)
 - Vista detallada de una publicacion individual
 - Sistema de comentarios
 - Seccion para escribir nuevos comentarios
@@ -94,28 +94,28 @@ El proyecto sigue un patron de arquitectura MVC (Modelo-Vista-Controlador) simpl
 Loopify/
 |
 |-- index.html                 # Pagina principal - Feed de publicaciones
-|-- mi-perfil.html             # Perfil del usuario con sus publicaciones
-|-- mi-perfil-informacion.html      # Informacion personal del usuario
-|-- mi-perfil-me-gusta.html          # Publicaciones liked por el usuario
-|-- vista-publicacion.html     # Vista detallada de una publicacion
+|-- profile.html               # Perfil del usuario con sus publicaciones
+|-- profile-information.html   # Informacion personal del usuario
+|-- profile-likes.html         # Publicaciones liked por el usuario
+|-- post.html                  # Vista detallada de una publicacion
 |
-|-- Scripts/
-|   |-- Script-general.js      # Funciones compartidas (likes, editar, eliminar)
-|   |-- Script-index.js        # Logica de la pagina de inicio
-|   |-- Script-mi-perfil.js    # Logica de la pagina de perfil
-|   |-- Script-mi-perfil-posts.js    # Logica de publicaciones en perfil
-|   |-- Script-mi-perfil-me-gusta-posts.js      # Logica de likes
-|   |-- Script-vista-publicacion.js   # Logica de vista de publicacion
+|-- js/
+|   |-- api-connection.js      # Configuracion de la API y funciones compartidas (likes, editar, eliminar)
+|   |-- index.js               # Logica de la pagina de inicio
+|   |-- profile.js             # Logica de la pagina de perfil
+|   |-- profile-posts.js       # Logica de publicaciones en perfil
+|   |-- profile-likes-posts.js # Logica de likes
+|   |-- post.js                # Logica de vista de publicacion
 |
-|-- Styles/
-|   |-- Style.css               # Estilos CSS personalizados
+|-- styles/
+|   |-- layout.css             # Estilos CSS personalizados
 |
-|-- Imagenes/
-|   |-- Logo.png                # Logo principal de Loopify
-|   |-- Logo-icono.png          # Icono del logo
-|   |-- Foto-portada.jpg        # Imagen de portada del perfil
-|   |-- Perfil-Uziel-Omar-Flores-Torres.png     # Foto de perfil
-|   |-- Perfil.png              # Foto de perfil generica (otros usuarios)
+|-- images/
+|   |-- logo.png               # Logo principal de Loopify
+|   |-- favicon.png            # Icono del logo
+|   |-- banner.webp            # Imagen de portada del perfil
+|   |-- profile.webp           # Foto de perfil
+|   |-- default-profile.png    # Foto de perfil generica (otros usuarios)
 |
 |-- .dockerignore              # Archivos que se permiten en la imagen de Docker
 |-- Dockerfile                 # Imagen de Docker (Nginx) para desplegar el sitio
@@ -127,7 +127,7 @@ Loopify/
 
 ### Comunicacion con la API
 
-El proyecto se comunica con una API REST externa mediante AJAX (jQuery). La configuracion de la API se encuentra en `Scripts/Script-general.js`:
+El proyecto se comunica con una API REST externa mediante AJAX (jQuery). La configuracion de la API se encuentra en `js/api-connection.js`:
 
 ```javascript
 var matricula = "2177709";
@@ -217,7 +217,7 @@ La API soporta las siguientes operaciones:
 
 ## Despliegue con Docker
 
-El sitio se despliega solo con el `Dockerfile`, sin Docker Compose. La imagen parte de `nginx:latest`, reemplaza la configuracion por defecto de Nginx con `nginx.conf` y copia los archivos del sitio a `/usr/share/nginx/html`. El archivo `.dockerignore` limita lo que entra en la imagen a las paginas HTML y las carpetas `Scripts/`, `Styles/` e `Imagenes/`, para que archivos como `.git` o la documentacion no queden publicados en el sitio.
+El sitio se despliega solo con el `Dockerfile`, sin Docker Compose. La imagen parte de `nginx:latest`, reemplaza la configuracion por defecto de Nginx con `nginx.conf` y copia los archivos del sitio a `/usr/share/nginx/html`. El archivo `.dockerignore` limita lo que entra en la imagen a las paginas HTML y las carpetas `js/`, `styles/` e `images/`, para que archivos como `.git` o la documentacion no queden publicados en el sitio.
 
 1. **Construir la imagen** (desde la raiz del repositorio):
    ```bash
